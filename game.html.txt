@@ -1,0 +1,74 @@
+/* ======================================================
+  };
+
+  const buyBusiness = () => {
+    if (player.money >= 1000) {
+      setPlayer((p) => ({
+        ...p,
+        money: p.money - 1000,
+        businesses: [...p.businesses, "Front Business"],
+        heat: p.heat + 10,
+      }));
+      setDialogue("Business acquired. Passive income increased.");
+    }
+  };
+
+  const recruitGang = () => {
+    if (!player.gang) {
+      setPlayer((p) => ({ ...p, gang: "Downtown Crew", repNight: p.repNight + 15 }));
+      setDialogue("You formed the Downtown Crew.");
+    }
+  };
+
+  // Police Heat System
+  useEffect(() => {
+    if (player.heat >= 100) {
+      setDialogue("Federal raid! You lost assets.");
+      setPlayer((p) => ({ ...p, heat: 20, money: p.money / 2, territories: 0 }));
+    }
+  }, [player.heat]);
+
+  const startX = Math.max(0, player.x - VIEW_W / 2);
+  const startY = Math.max(0, player.y - VIEW_H / 2);
+
+  if (screen === "menu") {
+    return (
+      <div className="min-h-screen bg-black text-green-400 flex flex-col items-center justify-center font-mono">
+        <h1 className="text-4xl mb-6">NYC: CRIME EMPIRE</h1>
+        <button className="border p-2 m-2" onClick={() => { setPlayer(defaultPlayer); setScreen("game"); }}>Start Empire</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-900 text-white font-mono p-4">
+      <div className="flex justify-between">
+        <div>$ {Math.floor(player.money)}</div>
+        <div>Territories: {player.territories}</div>
+        <div>Businesses: {player.businesses.length}</div>
+        <div>Heat: {player.heat}</div>
+        <div>Empire Income: {empireIncome}/tick</div>
+      </div>
+
+      <div className="grid mt-4" style={{ gridTemplateColumns: `repeat(${VIEW_W},${TILE}px)` }}>
+        {map.slice(startY, startY + VIEW_H).map((row, y) =>
+          row.slice(startX, startX + VIEW_W).map((tile, x) => (
+            <div key={x + "-" + y} className="w-12 h-12 border border-black relative">
+              {player.x === x + startX && player.y === y + startY && (
+                <Sprite dir={player.dir} />
+              )}
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="mt-4 flex gap-2">
+        <button className="border p-2" onClick={claimTerritory}>Claim Territory</button>
+        <button className="border p-2" onClick={buyBusiness}>Buy Business ($1000)</button>
+        <button className="border p-2" onClick={recruitGang}>Recruit Gang</button>
+      </div>
+
+      {dialogue && <div className="mt-4 border p-2">{dialogue}</div>}
+    </div>
+  );
+}
